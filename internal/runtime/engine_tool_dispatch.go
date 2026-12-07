@@ -45,7 +45,9 @@ func (e *Engine) runTool(ctx context.Context, def *agent.Definition, sessionID s
 		return "", err
 	}
 	started := time.Now()
-	out, err := e.runToolDispatch(ctx, def, sessionID, call)
+	out, err := e.runWithReceipt(ctx, agentID, sessionID, call, func() (string, error) {
+		return e.runToolDispatch(ctx, def, sessionID, call)
+	})
 	if taskcontract.IsOAuthInvalidGrant(err) {
 		err = fmt.Errorf("tool %q: OAuth grant rejected (invalid_grant). Reconnect the account used by this tool and rerun", call.Name)
 	}
