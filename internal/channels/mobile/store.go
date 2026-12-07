@@ -16,6 +16,11 @@ import (
 	"github.com/soulacy/soulacy/pkg/message"
 )
 
+// deliveryTimeLayout is fixed-width so that stored created_at values sort as
+// text in the same order as the times they represent. RFC3339Nano trims
+// trailing zeros from the fraction, which breaks that order.
+const deliveryTimeLayout = "2006-01-02T15:04:05.000000000Z07:00"
+
 const schema = `
 CREATE TABLE IF NOT EXISTS mobile_deliveries (
   workspace_id TEXT NOT NULL,
@@ -175,7 +180,7 @@ func (s *Store) Add(ctx context.Context, workspaceID string, d Delivery) error {
     (workspace_id,id,destination,agent_id,session_id,title,body,parts_json,metadata_json,created_at)
     VALUES(?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(workspace_id,id) DO NOTHING`, workspaceID, d.ID, normalizeDestination(d.Destination),
-		d.AgentID, d.SessionID, d.Title, d.Body, string(parts), string(metadata), d.CreatedAt.UTC().Format(time.RFC3339Nano))
+		d.AgentID, d.SessionID, d.Title, d.Body, string(parts), string(metadata), d.CreatedAt.UTC().Format(deliveryTimeLayout))
 	return err
 }
 
