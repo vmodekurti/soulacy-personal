@@ -127,3 +127,33 @@ func TestFeedStateIsDurableAndScopedToItsOwner(t *testing.T) {
 		t.Fatalf("replacement feed state = %#v", got)
 	}
 }
+
+// RFC3339Nano drops trailing zeros from the fraction, so a stored timestamp
+// such as ...00.3Z sorts after ...00.301Z as text. Feed order must follow
+// the real time, whatever the sub-second digits are.
+func TestDeliveriesOrderByTimeWithVariableFractionDigits(t *testing.T) {
+	store, err := Open(filepath.Join(t.TempDir(), "mobile.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	ctx := context.Background()
+	if err := store.UpsertDevice(ctx, "workspace", "alex", Device{ID: "phone-a"}); err != nil {
+		t.Fatal(err)
+	}
+	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	older := Delivery{ID: "older", Destination: "device:phone-a", AgentID: "agent", Body: "first", CreatedAt: base.Add(300 * time.Millisecond)}
+	newer := Delivery{ID: "newer", Destination: "device:phone-a", AgentID: "agent", Body: "second", CreatedAt: base.Add(301 * time.Millisecond)}
+	for _, d := range []Delivery{older, newer} {
+		if err := store.Add(ctx, "workspace", d); err != nil {
+			t.Fatal(err)
+		}
+	}
+	list, err := store.List(ctx, "workspace", "phone-a", "alex", 20)
+	if err != nil || len(list) != 2 {
+		t.Fatalf("deliveries = %d, err=%v", len(list), err)
+	}
+	if list[0].ID != "newer" || list[1].ID != "older" {
+		t.Fatalf("feed order wrong: got %q then %q, want newer first", list[0].ID, list[1].ID)
+	}
+}

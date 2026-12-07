@@ -82,6 +82,10 @@ run-story1-tests.command
 
 # ── Agent configs (installation-specific, never commit) ──────────────────────
 examples/agents/*
+# Shipped starter agents (keep in sync with examples/agents/README intent)
+!examples/agents/morning-brief/
+!examples/agents/security-triage/
+!examples/agents/live-monitor/
 
 # ── Legacy dir ────────────────────────────────────────────────────────────────
 .clawstack/
