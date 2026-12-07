@@ -198,3 +198,31 @@ func TestActionReceiptIsScopedToSession(t *testing.T) {
 		t.Fatalf("a new session should be a new write: calls=%d", calls)
 	}
 }
+
+func TestActionReceiptReplaysChannelSendOnce(t *testing.T) {
+	e, s := receiptEngine(t, filepath.Join(t.TempDir(), "receipts.db"))
+	defer s.Close()
+	sent := 0
+	run := func() (string, error) { sent++; return `{"ok":true,"delivered":true}`, nil }
+	call := message.ToolCall{Name: channelSendTool, Arguments: map[string]any{"channel": "telegram", "to": "chat-1", "text": "your order shipped"}}
+
+	for i := 0; i < 2; i++ {
+		out, err := e.runWithReceipt(context.Background(), "agent-a", "session-1", call, run)
+		if err != nil || !strings.Contains(out, `"delivered":true`) {
+			t.Fatalf("attempt %d: out=%q err=%v", i, out, err)
+		}
+	}
+	if sent != 1 {
+		t.Fatalf("channel.send delivered %d times, want 1", sent)
+	}
+}
+
+func TestReceiptedCallDoesNotWidenGenieConfirmation(t *testing.T) {
+	call := message.ToolCall{Name: channelSendTool, Arguments: map[string]any{"text": "hi"}}
+	if highImpactExternalCall(call) {
+		t.Fatal("channel.send must not become a Genie high-impact confirmation")
+	}
+	if !receiptedCall(call) {
+		t.Fatal("channel.send must get a receipt")
+	}
+}
