@@ -1,6 +1,6 @@
-# Run private automation from your iPhone
+# Your private AI assistant, on hardware you own
 
-**Tell Genie what you need. Soulacy builds and runs it on hardware you own.**
+**Nothing risky happens without your approval, and every agent is a line of YAML you can read.**
 
 Soulacy Personal is a complete self-hosted agent system. A model supplies the
 reasoning; Soulacy supplies the tools, permissions, schedules, delivery,

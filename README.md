@@ -2,22 +2,25 @@
 
 <img src="docs/assets/living-core-blue-v1.png" width="64" height="64" alt="Soulacy Blue Living Core logo" />
 
-**Tell Genie what you need from your iPhone. Soulacy runs the automation on
-hardware you own.**
+**Your private AI assistant on your own hardware, where nothing risky happens
+without your approval or a line of YAML you can read.**
 
 Soulacy Personal is a complete self-hosted agent system: one binary, agents as
 readable YAML, a web workspace, schedules, chat channels, adaptive memory, and
 support for local or cloud models. It runs on a laptop, home server, Raspberry
-Pi, or small VPS.
+Pi, or small VPS. The positioning and its proof points are locked in
+[docs/PRODUCT_IDENTITY.md](docs/PRODUCT_IDENTITY.md).
 
-From the iPhone app, ask Genie to research a topic, prepare a morning brief,
-watch for a change, or turn a repeated request into a scheduled agent. Check
-the result, inspect what Genie built, and pause or cancel it from the same
-conversation. Your phone is the command center; your gateway remains the
-runtime.
+Every agent is a `SOUL.yaml` file you can read, diff, and validate with
+`sy agent validate`. A privileged action waits for a recorded approval or an
+explicit policy you can inspect.
 
-Genie is the native iPhone entry point to that gateway. WhatsApp, Telegram,
-Slack, Discord, email, HTTP, and custom adapters are first class channels too.
+The iPhone app, Genie, is an optional companion. It is the best way to approve
+actions away from your desk and to receive scheduled work. The web workspace
+does the same job on the machine.
+
+WhatsApp, Telegram, Slack, Discord, email, HTTP, and custom adapters are first
+class channels too.
 An agent can receive a request, reply, or deliver scheduled work through any
 configured channel, with the same permissions, memory, and run history.
 
