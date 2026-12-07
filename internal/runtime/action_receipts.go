@@ -111,7 +111,8 @@ func (s *ActionReceiptStore) claim(ctx context.Context, key, agentID, sessionID,
 	if err != nil {
 		return claimNew, "", err
 	}
-	defer tx.Rollback()
+	// Rollback after a successful Commit returns sql.ErrTxDone; that is expected.
+	defer func() { _ = tx.Rollback() }()
 
 	var status, output string
 	err = tx.QueryRowContext(ctx, `SELECT status, output FROM action_receipts WHERE receipt_key = ?`, key).Scan(&status, &output)
