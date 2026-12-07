@@ -936,6 +936,19 @@ func (a *App) wireEngineExtras(ctx context.Context, ws config.Paths, engine *run
 		log.Info("workflow checkpoints ready", zap.String("path", checkpointPath))
 	}
 
+	// ── External-write action receipts ───────────────────────────────────────
+	// Lets a retried high-impact tool call return its stored result instead of
+	// writing again. A store that fails to open is logged; the engine then runs
+	// without receipts, which is the previous behavior.
+	receiptPath := ws.DB("action_receipts")
+	if rs, rserr := runtime.NewActionReceiptStore(receiptPath); rserr != nil {
+		log.Warn("action receipt store unavailable", zap.Error(rserr))
+	} else {
+		stack.pushClose("action-receipts", rs)
+		engine.SetActionReceiptStore(rs)
+		log.Info("action receipts ready", zap.String("path", receiptPath))
+	}
+
 	// ── Telemetry (OTEL) ─────────────────────────────────────────────────────
 	telCfg := telemetry.Config{
 		Enabled:      cfg.Telemetry.Enabled,

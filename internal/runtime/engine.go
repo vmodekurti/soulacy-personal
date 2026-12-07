@@ -288,6 +288,11 @@ type Engine struct {
 	// SetCheckpointStore before traffic starts.
 	checkpoints *CheckpointStore
 
+	// actionReceipts records high-impact external tool calls so a retry in the
+	// same session returns the stored result instead of writing again. nil =
+	// disabled. Set via SetActionReceiptStore before traffic starts.
+	actionReceipts *ActionReceiptStore
+
 	// tracer is the optional telemetry tracer (Task #32). When nil, no spans
 	// are emitted. Set via SetTracer after construction.
 	tracer                  telemetryTracer
