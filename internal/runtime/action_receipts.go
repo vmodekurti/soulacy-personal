@@ -159,6 +159,17 @@ func (s *ActionReceiptStore) fail(ctx context.Context, key, reason string) error
 	return err
 }
 
+// channelSendTool is the built-in an agent uses to message a channel. Each
+// call sends a message the recipient can see, so a retry must not send again.
+const channelSendTool = "channel.send"
+
+// receiptedCall reports whether a call gets receipt semantics. It is wider
+// than highImpactExternalCall, which also drives Genie's confirmation prompt;
+// widening that set would change Genie's behavior, so the two stay separate.
+func receiptedCall(call message.ToolCall) bool {
+	return highImpactExternalCall(call) || call.Name == channelSendTool
+}
+
 // SetActionReceiptStore wires the receipt store. Call once at startup.
 func (e *Engine) SetActionReceiptStore(s *ActionReceiptStore) { e.actionReceipts = s }
 
@@ -167,7 +178,7 @@ func (e *Engine) SetActionReceiptStore(s *ActionReceiptStore) { e.actionReceipts
 // call itself.
 func (e *Engine) runWithReceipt(ctx context.Context, agentID, sessionID string, call message.ToolCall, run func() (string, error)) (string, error) {
 	store := e.actionReceipts
-	if store == nil || !highImpactExternalCall(call) {
+	if store == nil || !receiptedCall(call) {
 		return run()
 	}
 	key, err := receiptKey(agentID, sessionID, call)
